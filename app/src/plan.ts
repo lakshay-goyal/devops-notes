@@ -1,0 +1,50 @@
+export const PLAN = {
+  intro:
+    "DevOps and System Design overlap heavily (networking, databases, caching, reliability, observability). Learn them in parallel: DevOps for hands-on skills, System Design for the 'why'. Then use the AI System Design track to apply both to LLM products and agents.",
+  flow: [
+    'Months 1–2: DevOps 1–5 (culture, scripting, Linux, networking, Git) + SD 1–3 (foundations, CS fundamentals, networking)',
+    'Months 3–4: DevOps 6–8 (web servers, Docker, CI/CD) + SD 4–5 (APIs, scalability)',
+    'Months 5–6: DevOps 9–10 (cloud, IaC) + SD 6–8 (databases, caching, storage)',
+    'Months 7–8: DevOps 11–12 (Kubernetes, GitOps) + SD 9 & 11 (messaging, architecture patterns)',
+    'Months 9–10: DevOps 13–16 (observability, SRE, DevSecOps, data ops) + SD 10, 12–13 (distributed theory, reliability, security)',
+    'Months 11–12: DevOps 17–20 (mesh, platform eng, FinOps, AI) + SD 14–17 (big data, building blocks, LLD, AI design)',
+    'Ongoing: SD 18–19 case studies (2–3 per week) + DevOps 21 capstone & portfolio + the AI System Design track',
+  ],
+  overlap: [
+    'Networking & DNS', 'Load balancing', 'Databases & replication', 'Caching (Redis)', 'Message queues (Kafka)',
+    'Observability', 'Reliability & SLOs', 'Security & auth', 'Kubernetes as a design primitive',
+  ],
+  links: [
+    ['DevOps roadmaps & courses', [
+      ['roadmap.sh — DevOps', 'https://roadmap.sh/devops'],
+      ['roadmap.sh — DevOps beginner', 'https://roadmap.sh/devops-beginner'],
+      ['90DaysOfDevOps (GitHub)', 'https://github.com/MichaelCade/90DaysOfDevOps'],
+      ['Kubernetes the Hard Way', 'https://github.com/kelseyhightower/kubernetes-the-hard-way'],
+      ['Google SRE books (free)', 'https://sre.google/books/'],
+      ['CNCF Landscape (tool map)', 'https://landscape.cncf.io/'],
+      ['Linux Journey', 'https://linuxjourney.com/'],
+      ['OverTheWire Bandit (Linux practice)', 'https://overthewire.org/wargames/bandit/'],
+    ]],
+    ['System design resources', [
+      ['roadmap.sh — System Design', 'https://roadmap.sh/system-design'],
+      ['system-design-primer (GitHub)', 'https://github.com/donnemartin/system-design-primer'],
+      ['ByteByteGo / System Design 101', 'https://github.com/ByteByteGoHq/system-design-101'],
+      ['Designing Data-Intensive Applications (book)', 'https://dataintensive.net/'],
+      ['MIT 6.824 Distributed Systems', 'https://pdos.csail.mit.edu/6.824/'],
+      ['High Scalability blog', 'https://highscalability.com/'],
+      ['refactoring.guru (design patterns)', 'https://refactoring.guru/design-patterns'],
+      ['Awesome scalability (engineering blog index)', 'https://github.com/binhnguyennus/awesome-scalability'],
+    ]],
+    ['Books worth reading', [
+      ['The Phoenix Project / The DevOps Handbook — Gene Kim', null],
+      ['Site Reliability Engineering — Google', null],
+      ['Kubernetes Up & Running — Burns et al.', null],
+      ['Terraform: Up & Running — Yevgeniy Brikman', null],
+      ['System Design Interview Vol 1 & 2 — Alex Xu', null],
+      ['Designing Data-Intensive Applications — Martin Kleppmann', null],
+      ['Building Microservices — Sam Newman', null],
+      ['Team Topologies — Skelton & Pais', null],
+      ['AI Engineering — Chip Huyen', null],
+    ]],
+  ] as [string, [string, string | null][]][],
+};

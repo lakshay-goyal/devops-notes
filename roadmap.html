@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevOps & System Design Roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f7f5; --surface:#ffffff; --surface-2:#f0efeb; --border:#e3e1db;
+  --text:#1c1b19; --muted:#6b6862; --accent:#2f6fde; --accent-soft:#e6eefc;
+  --sd:#0f8a6a; --sd-soft:#e2f4ee; --done:#1f9d55; --opt:#a35d00; --opt-soft:#fbefdc;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 2px 8px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121212; --surface:#1b1b1b; --surface-2:#242424; --border:#2f2f2f;
+    --text:#ecebe8; --muted:#9e9b95; --accent:#6c9cf0; --accent-soft:#1d2a40;
+    --sd:#3cc59f; --sd-soft:#163128; --done:#49c27c; --opt:#e0a052; --opt-soft:#33281a;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121212; --surface:#1b1b1b; --surface-2:#242424; --border:#2f2f2f;
+  --text:#ecebe8; --muted:#9e9b95; --accent:#6c9cf0; --accent-soft:#1d2a40;
+  --sd:#3cc59f; --sd-soft:#163128; --done:#49c27c; --opt:#e0a052; --opt-soft:#33281a;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding:32px 16px 80px}
+header h1{font-size:30px;line-height:1.2;margin:0 0 8px;letter-spacing:-.02em}
+header p{margin:0;color:var(--muted);max-width:680px}
+.theme-btn{float:right;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-size:13px}
+.tabs{display:flex;gap:6px;margin:24px 0 16px;border-bottom:1px solid var(--border);overflow-x:auto}
+.tab{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font:600 15px Inter,sans-serif;padding:10px 12px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--text);border-color:var(--text)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}
+.search{flex:1 1 240px;min-width:0;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit}
+.btn{padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:500 13px Inter,sans-serif;cursor:pointer}
+.btn:hover{background:var(--surface-2)}
+.progress{display:flex;align-items:center;gap:12px;margin-bottom:24px;font-size:13px;color:var(--muted)}
+.bar{flex:1;height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--done);width:0;transition:width .3s}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin:-8px 0 20px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+.timeline{position:relative;padding-left:44px}
+.timeline:before{content:"";position:absolute;left:15px;top:6px;bottom:6px;width:2px;background:var(--border)}
+.phase{position:relative;margin-bottom:18px}
+.num{position:absolute;left:-44px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--surface);border:2px solid var(--track);color:var(--track);display:grid;place-items:center;font:600 13px 'JetBrains Mono',monospace}
+.phase.complete .num{background:var(--done);border-color:var(--done);color:#fff}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
+.card-h{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;cursor:pointer;user-select:none}
+.card-h h2{font-size:17px;margin:0;line-height:1.35;flex:1}
+.card-h .why{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:3px}
+.meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;font-size:12px;color:var(--muted)}
+.lvl{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--track-soft);color:var(--track)}
+.chev{transition:transform .2s;color:var(--muted);margin-top:2px}
+.phase.open .chev{transform:rotate(90deg)}
+.card-b{display:none;padding:0 16px 16px;border-top:1px solid var(--border)}
+.phase.open .card-b{display:block}
+.topic{padding:12px 0;border-bottom:1px dashed var(--border)}
+.topic:last-of-type{border-bottom:0}
+.topic label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-weight:600}
+.topic input{margin-top:4px;accent-color:var(--done);width:16px;height:16px;flex-shrink:0}
+.topic.done .tname{text-decoration:line-through;color:var(--muted)}
+.opt{font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--opt-soft);color:var(--opt);margin-left:6px;vertical-align:2px}
+.subs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 26px;padding:0;list-style:none}
+.subs li{font-size:12.5px;background:var(--surface-2);border-radius:6px;padding:3px 8px;color:var(--text)}
+.subs li mark{background:var(--accent-soft);color:inherit;border-radius:3px}
+.extra{margin-top:14px;display:grid;gap:10px}
+.box{background:var(--surface-2);border-radius:8px;padding:10px 12px;font-size:13px}
+.box b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:3px}
+.hidden{display:none!important}
+.empty{color:var(--muted);text-align:center;padding:40px 0}
+
+.res h3{font-size:16px;margin:28px 0 10px}
+.res ul{margin:0;padding-left:20px}
+.res li{margin:4px 0}
+.res a{color:var(--accent)}
+.res p{color:var(--muted)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;margin:10px 0}
+.flow span{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px}
+footer{margin-top:40px;font-size:12px;color:var(--muted)}
+@media (max-width:600px){
+  header h1{font-size:24px}
+  .timeline{padding-left:36px}
+  .timeline:before{left:11px}
+  .num{left:-36px;width:24px;height:24px;font-size:11px;top:16px}
+  .meta .dur{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <button class="theme-btn" id="themeBtn" type="button">Theme</button>
+    <h1>DevOps & System Design Roadmap</h1>
+    <p>Learning path in sequence, from fundamentals to advanced topics. Tick topics as you finish them; progress is saved in this browser. Click a phase to expand it.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="devops" aria-selected="true">DevOps</button>
+    <button class="tab" role="tab" data-tab="sd" aria-selected="false">System Design</button>
+    <button class="tab" role="tab" data-tab="plan" aria-selected="false">How to combine + Resources</button>
+  </nav>
+
+  <section id="trackView">
+    <div class="toolbar">
+      <input class="search" id="search" type="search" placeholder="Search topics, e.g. kafka, terraform, sharding">
+      <button class="btn" id="expandAll" type="button">Expand all</button>
+      <button class="btn" id="collapseAll" type="button">Collapse all</button>
+      <button class="btn" id="resetBtn" type="button">Reset progress</button>
+    </div>
+    <div class="progress"><span id="progText">0 / 0 topics</span><div class="bar"><i id="progBar"></i></div><span id="progPct">0%</span></div>
+    <div class="legend"><span><span class="lvl" style="--track:var(--accent);--track-soft:var(--accent-soft)">Level</span> difficulty of phase</span><span><span class="opt" style="margin:0">optional</span> nice to have, skip on first pass</span></div>
+    <div class="timeline" id="timeline"></div>
+    <div class="empty hidden" id="empty">No topic matches your search.</div>
+  </section>
+
+  <section id="planView" class="res hidden"></section>
+
+  <footer>Compiled Dec 2026 from roadmap.sh (DevOps, System Design), system-design-primer, Scaler, GUVI, Design Gurus, TechTarget DevOps trends 2026 and community roadmaps. Durations assume ~10–15 hrs/week.</footer>
+</div>
+
+<script>
+/* ---------- DATA ----------
+   topic: [name, [subtopics], optional?]
+*/
+const DEVOPS = [
+ {t:"DevOps culture & fundamentals", why:"Understand why DevOps exists before touching tools.", lvl:"Beginner", dur:"1 week",
+  topics:[
+   ["What is DevOps",["Dev vs Ops silos","CALMS model","The Three Ways (flow, feedback, learning)","DevOps vs SRE vs Platform Engineering"]],
+   ["SDLC & Agile",["Waterfall vs Agile","Scrum","Kanban","Sprints, backlog, user stories"]],
+   ["Key metrics",["DORA metrics: deploy frequency, lead time, change failure rate, MTTR","Value stream mapping"]],
+   ["Basic computing concepts",["How computers work (CPU, RAM, disk)","Client–server model","How the internet works","What happens when you type a URL"]]
+  ],
+  project:"Write a one-page note: how code goes from a laptop to production in a company you know.",
+  tools:"Read: The Phoenix Project, The DevOps Handbook"},
+
+ {t:"Programming & scripting", why:"Automation is the core of DevOps. Learn one scripting language well.", lvl:"Beginner", dur:"3–4 weeks",
+  topics:[
+   ["Bash scripting",["Variables, loops, conditionals","Functions & exit codes","Pipes & redirection","Here-docs","set -euo pipefail","Cron jobs"]],
+   ["Python (or Go)",["Data types, functions, modules","File & JSON/YAML handling","requests / HTTP APIs","subprocess, os, pathlib","boto3 / cloud SDKs","Virtualenv & pip"]],
+   ["Go basics",["Why Go for cloud tooling","Goroutines","Building CLIs","Reading K8s / Terraform source"],true],
+   ["Data formats",["JSON","YAML","TOML","INI","XML basics","jq / yq"]],
+   ["Regular expressions",["Basic regex","grep -E patterns","Regex in Python"]]
+  ],
+  project:"Script that checks disk/CPU/memory and posts an alert to Slack when a threshold is crossed.",
+  tools:"Bash, Python, Go, jq, yq"},
+
+ {t:"Linux & operating systems", why:"Almost every server, container and CI runner is Linux.", lvl:"Beginner", dur:"4–5 weeks",
+  topics:[
+   ["Linux basics",["Distros (Ubuntu, RHEL, Alpine)","Filesystem hierarchy (/etc, /var, /proc)","Navigation & file commands","Vim / nano"]],
+   ["Users & permissions",["Users, groups, sudo","chmod, chown, umask","SUID/SGID/sticky bit","ACLs"]],
+   ["Processes & services",["ps, top, htop, kill, signals","Foreground/background jobs","systemd, systemctl, unit files","journalctl & log files"]],
+   ["Package management",["apt / dpkg","yum / dnf / rpm","apk","Building from source"]],
+   ["Text processing",["grep, sed, awk","cut, sort, uniq, wc","find, xargs","tail -f, less"]],
+   ["Storage & filesystems",["Disks, partitions, mount","ext4, xfs","LVM","fstab","Swap","RAID basics"]],
+   ["Performance & troubleshooting",["vmstat, iostat, sar","free, df, du","lsof, strace","Load average","OOM killer"]],
+   ["OS internals",["Boot process (BIOS/UEFI, GRUB, init)","Kernel & system calls","Namespaces & cgroups (base of containers)","File descriptors, inodes","Virtual memory"]],
+   ["SSH",["Key-based auth","ssh config","scp / rsync","Port forwarding & tunnels","Bastion hosts"]]
+  ],
+  project:"Set up an Ubuntu VM, create users with limited sudo, host a service with a systemd unit, and rotate its logs.",
+  tools:"Ubuntu, RHEL/Rocky, VirtualBox/Multipass, OverTheWire Bandit"},
+
+ {t:"Networking", why:"Most production issues are network issues: DNS, ports, TLS, routing.", lvl:"Beginner", dur:"3 weeks",
+  topics:[
+   ["Models",["OSI 7 layers","TCP/IP model","Encapsulation"]],
+   ["IP addressing",["IPv4 & IPv6","Subnetting & CIDR","Public vs private IPs","NAT","DHCP"]],
+   ["Transport",["TCP vs UDP","3-way handshake","Ports & sockets","Congestion basics"]],
+   ["Application protocols",["HTTP/1.1, HTTP/2, HTTP/3","HTTPS & TLS handshake","DNS (records: A, AAAA, CNAME, MX, TXT, NS)","SSH, FTP/SFTP","SMTP/IMAP/POP3"]],
+   ["Network devices & concepts",["Router, switch, gateway","VLANs","Routing tables","Firewalls (iptables, nftables, ufw)","VPN (IPSec, WireGuard)"]],
+   ["Proxies & load balancing",["Forward vs reverse proxy","L4 vs L7 load balancing","CDN basics"]],
+   ["Troubleshooting tools",["ping, traceroute, mtr","dig, nslookup","curl, wget","ss / netstat","tcpdump, Wireshark","nmap","ip / ifconfig"]]
+  ],
+  project:"Debug a 'site not reachable' scenario: trace DNS, port, firewall and TLS step by step and document each command.",
+  tools:"Wireshark, dig, curl, tcpdump"},
+
+ {t:"Version control with Git", why:"Everything (code, infra, config) lives in Git.", lvl:"Beginner", dur:"1–2 weeks",
+  topics:[
+   ["Git basics",["init, clone, add, commit","status, log, diff",".gitignore","Remotes, push, pull, fetch"]],
+   ["Branching & merging",["Branches","Merge vs rebase","Conflict resolution","Cherry-pick","Stash","Reset vs revert"]],
+   ["Branching strategies",["GitFlow","GitHub Flow","Trunk-based development","Release branches"]],
+   ["Collaboration",["Pull / merge requests","Code review","Branch protection","CODEOWNERS"]],
+   ["Hosting platforms",["GitHub","GitLab","Bitbucket"]],
+   ["Conventions",["Semantic versioning","Conventional commits","Tags & releases","Git hooks / pre-commit"]],
+   ["Repo strategy",["Monorepo vs polyrepo","Git submodules"],true]
+  ],
+  project:"Simulate a team flow: feature branches, PRs with review, protected main, tagged release.",
+  tools:"Git, GitHub, pre-commit"},
+
+ {t:"Web servers, proxies & build tools", why:"How apps are served, packaged and stored.", lvl:"Beginner", dur:"2 weeks",
+  topics:[
+   ["Web servers",["Nginx (server blocks, location, upstream)","Apache httpd","Caddy"]],
+   ["Reverse proxies & LBs",["HAProxy","Traefik","Envoy"]],
+   ["TLS certificates",["Certificate chain & CA","Let's Encrypt / certbot","TLS termination","mTLS"]],
+   ["Build tools",["Make","npm / yarn / pnpm","Maven / Gradle","pip / poetry","go build"]],
+   ["Artifact management",["Nexus","JFrog Artifactory","Container registries (Docker Hub, ECR, GHCR, Harbor)","Versioning artifacts"]],
+   ["App servers & runtimes",["Gunicorn / uWSGI","Node.js / PM2","Tomcat"],true]
+  ],
+  project:"Serve two apps behind Nginx with HTTPS (Let's Encrypt), path-based routing and gzip.",
+  tools:"Nginx, HAProxy, certbot, Nexus"},
+
+ {t:"Containers (Docker)", why:"Standard unit of packaging and shipping software.", lvl:"Intermediate", dur:"3 weeks",
+  topics:[
+   ["Container concepts",["VMs vs containers","Namespaces & cgroups","Union / overlay filesystem","OCI image & runtime spec"]],
+   ["Docker basics",["Images, containers, layers","docker run / exec / logs","Port mapping","Environment variables"]],
+   ["Dockerfile",["FROM, RUN, COPY, CMD, ENTRYPOINT","Multi-stage builds","Layer caching","Small images (alpine, distroless)",".dockerignore","Non-root user"]],
+   ["Storage & networking",["Volumes vs bind mounts","Bridge, host, overlay networks","Container DNS"]],
+   ["Docker Compose",["Multi-container apps","depends_on, healthchecks","Env files"]],
+   ["Registries",["Push/pull","Tagging strategy","Private registries"]],
+   ["Image security",["Image scanning (Trivy, Grype)","Signing (cosign)","Minimal base images"]],
+   ["Alternatives",["Podman","Buildah / Kaniko","containerd / CRI-O"],true]
+  ],
+  project:"Containerise a 3-tier app (frontend, API, Postgres) with Compose; get the image under 100 MB.",
+  tools:"Docker, Compose, Trivy, Podman"},
+
+ {t:"CI/CD pipelines", why:"Automate build, test, release and deploy on every commit.", lvl:"Intermediate", dur:"3–4 weeks",
+  topics:[
+   ["Concepts",["Continuous Integration","Continuous Delivery vs Deployment","Pipeline as code","Build once, deploy many"]],
+   ["CI tools",["GitHub Actions","GitLab CI","Jenkins (pipelines, agents, shared libraries)","CircleCI","Azure DevOps","Tekton"]],
+   ["Pipeline stages",["Lint & static checks","Unit / integration / e2e tests","Build & package","Security scans","Deploy & smoke tests"]],
+   ["Deployment strategies",["Rolling","Blue-green","Canary","Recreate","A/B testing","Shadow / dark launch","Feature flags"]],
+   ["Pipeline practices",["Caching dependencies","Matrix builds","Secrets in CI","Environments & approvals","Reusable workflows / templates","Rollbacks"]],
+   ["Testing knowledge",["Test pyramid","Contract testing","Load testing (k6, JMeter)","Code coverage"]],
+   ["Database migrations",["Flyway","Liquibase","Backward-compatible schema changes"],true]
+  ],
+  project:"Pipeline that lints, tests, builds a Docker image, scans it, pushes to a registry and deploys to a VM on merge to main.",
+  tools:"GitHub Actions, GitLab CI, Jenkins, k6"},
+
+ {t:"Cloud platforms (pick one first: AWS)", why:"Production runs on cloud. Go deep on one, know the others' equivalents.", lvl:"Intermediate", dur:"6–8 weeks",
+  topics:[
+   ["Cloud concepts",["IaaS / PaaS / SaaS","Regions & availability zones","Shared responsibility model","Well-Architected Framework","Pricing models"]],
+   ["Identity",["IAM users, groups, roles, policies","Least privilege","SSO / Identity Center","Service accounts / workload identity"]],
+   ["Compute",["EC2 (instance types, AMIs)","Auto Scaling Groups","Lambda (serverless)","ECS / Fargate","EKS"]],
+   ["Networking",["VPC, subnets, route tables","Internet & NAT gateways","Security groups vs NACLs","ELB (ALB, NLB)","Route 53","VPC peering, Transit Gateway, PrivateLink","CloudFront"]],
+   ["Storage & databases",["S3 (classes, lifecycle, versioning)","EBS, EFS","RDS / Aurora","DynamoDB","ElastiCache"]],
+   ["Messaging & integration",["SQS","SNS","EventBridge","Kinesis"]],
+   ["Monitoring & governance",["CloudWatch","CloudTrail","AWS Config","Organizations & SCPs","Tagging strategy"]],
+   ["Other clouds",["Azure equivalents (VNet, AKS, Entra ID)","GCP equivalents (VPC, GKE, Cloud Run)","Multi-cloud & hybrid"],true],
+   ["Certifications",["AWS Solutions Architect Associate","AWS SysOps / DevOps Pro","AZ-104 / AZ-400","GCP ACE"],true]
+  ],
+  project:"Deploy a web app on AWS: VPC with public/private subnets, ALB, ASG, RDS, S3 static assets, CloudWatch alarms.",
+  tools:"AWS, Azure, GCP, AWS CLI"},
+
+ {t:"Infrastructure as Code & config management", why:"Reproducible, reviewable infrastructure instead of click-ops.", lvl:"Intermediate", dur:"4 weeks",
+  topics:[
+   ["IaC concepts",["Declarative vs imperative","Idempotency","Mutable vs immutable infra","Drift"]],
+   ["Terraform / OpenTofu",["HCL syntax","Providers & resources","Variables, outputs, locals","State, remote backend, locking","Modules","Workspaces","import, moved, data sources","for_each, count, dynamic blocks","Terragrunt"]],
+   ["Other IaC tools",["CloudFormation","AWS CDK","Pulumi","Bicep / ARM","Crossplane"],true],
+   ["Configuration management",["Ansible (inventory, playbooks, roles, handlers, Vault, Galaxy)","Chef","Puppet","SaltStack"]],
+   ["Image building",["Packer","Golden AMIs","cloud-init"]],
+   ["IaC quality & policy",["terraform fmt / validate","tflint","Checkov / tfsec / Trivy config","OPA / Sentinel policy as code","Infracost"]]
+  ],
+  project:"Rebuild the cloud project above fully in Terraform modules with remote state; configure servers with Ansible.",
+  tools:"Terraform, OpenTofu, Ansible, Packer, Checkov"},
+
+ {t:"Kubernetes", why:"Industry standard for running containers at scale.", lvl:"Intermediate → Advanced", dur:"8 weeks",
+  topics:[
+   ["Architecture",["Control plane: API server, etcd, scheduler, controller manager","Nodes: kubelet, kube-proxy, container runtime","Declarative model & reconciliation"]],
+   ["Workloads",["Pods","ReplicaSets & Deployments","StatefulSets","DaemonSets","Jobs & CronJobs","Init & sidecar containers"]],
+   ["Networking",["Services: ClusterIP, NodePort, LoadBalancer","Ingress & ingress controllers","Gateway API","CoreDNS","CNI (Calico, Cilium, Flannel)","NetworkPolicies"]],
+   ["Config & storage",["ConfigMaps & Secrets","Volumes, PV, PVC","StorageClasses & CSI","Dynamic provisioning"]],
+   ["Scheduling & resources",["Requests & limits","QoS classes","Taints & tolerations","Node/pod affinity","Pod disruption budgets","Priority classes"]],
+   ["Scaling",["HPA","VPA","Cluster Autoscaler","Karpenter","KEDA (event-driven)"]],
+   ["Health & lifecycle",["Liveness, readiness, startup probes","Rolling updates & rollbacks","Graceful shutdown"]],
+   ["Security",["RBAC, ServiceAccounts","Pod Security Standards","Security contexts","Secrets encryption","Admission controllers"]],
+   ["Packaging",["Helm (charts, values, templating)","Kustomize (bases, overlays)"]],
+   ["Extending K8s",["CRDs","Operators & controllers","Operator SDK / Kubebuilder"],true],
+   ["Running clusters",["Local: kind, minikube, k3s","Managed: EKS, AKS, GKE","kubeadm & cluster upgrades","etcd backup / restore","Multi-cluster"]],
+   ["Troubleshooting",["kubectl describe / logs / events","CrashLoopBackOff, ImagePullBackOff, Pending","k9s","Debug containers"]],
+   ["Certifications",["CKAD","CKA","CKS"],true]
+  ],
+  project:"Deploy a microservice app to a kind/EKS cluster with Helm, Ingress + TLS (cert-manager), HPA and NetworkPolicies.",
+  tools:"kubectl, Helm, Kustomize, k9s, kind, Lens"},
+
+ {t:"GitOps & progressive delivery", why:"Git becomes the single source of truth for what runs in clusters.", lvl:"Advanced", dur:"2 weeks",
+  topics:[
+   ["GitOps principles",["Declarative, versioned, pulled, continuously reconciled","Push vs pull deployment","Repo structure (app vs config repos)"]],
+   ["Argo CD",["Applications & ApplicationSets","App-of-apps pattern","Sync waves & hooks","RBAC & SSO"]],
+   ["Flux",["Sources, Kustomizations, HelmReleases","Image automation"]],
+   ["Progressive delivery",["Argo Rollouts","Flagger","Automated canary analysis"]],
+   ["Environment promotion",["Dev → staging → prod","Kargo / promotion pipelines"],true]
+  ],
+  project:"Manage the Kubernetes project above with Argo CD and do a canary release with Argo Rollouts.",
+  tools:"Argo CD, Flux, Argo Rollouts"},
+
+ {t:"Observability: monitoring, logging, tracing", why:"You can't run what you can't see.", lvl:"Intermediate → Advanced", dur:"4 weeks",
+  topics:[
+   ["Concepts",["Monitoring vs observability","Metrics, logs, traces (+ profiles)","Golden signals","RED & USE methods","Cardinality"]],
+   ["Metrics",["Prometheus (scraping, exporters, service discovery)","PromQL","Alertmanager","Grafana dashboards","Thanos / Mimir / VictoriaMetrics for long-term storage"]],
+   ["Logging",["Structured logging","ELK / EFK stack","Loki","Fluentd / Fluent Bit / Vector","Log retention & cost"]],
+   ["Tracing",["Distributed tracing concepts (spans, context propagation)","OpenTelemetry (SDKs, Collector)","Jaeger","Grafana Tempo","Zipkin"]],
+   ["Alerting",["Alert on symptoms, not causes","Alert fatigue","Routing & escalation","Runbook links"]],
+   ["Commercial APM",["Datadog","New Relic","Dynatrace","Splunk"],true],
+   ["Other",["Synthetic monitoring & uptime checks","Real User Monitoring","Continuous profiling (Pyroscope)","eBPF-based observability"],true]
+  ],
+  project:"Instrument your app with OpenTelemetry; ship metrics to Prometheus, logs to Loki, traces to Tempo; one Grafana dashboard + alerts.",
+  tools:"Prometheus, Grafana, Loki, OpenTelemetry, Jaeger"},
+
+ {t:"SRE & reliability engineering", why:"Turn reliability into an engineering discipline with numbers.", lvl:"Advanced", dur:"3 weeks",
+  topics:[
+   ["SRE fundamentals",["SLI, SLO, SLA","Error budgets","Toil & toil reduction","Availability 'nines' maths"]],
+   ["Incident management",["On-call rotation","Severity levels","Incident commander role","PagerDuty / Opsgenie","Status pages"]],
+   ["Postmortems",["Blameless culture","Root cause & 5 whys","Action items tracking"]],
+   ["Resilience",["High availability","Redundancy & failover","Graceful degradation","Rate limiting & circuit breakers"]],
+   ["Disaster recovery",["RPO & RTO","Backup strategies (3-2-1)","Velero for K8s","Multi-region DR","DR drills"]],
+   ["Chaos engineering",["Principles","LitmusChaos","Chaos Mesh","Gremlin / AWS FIS","Game days"]],
+   ["Capacity planning & performance",["Load / stress / soak testing","Capacity forecasting","Performance tuning"]]
+  ],
+  project:"Define SLOs for your app, build an error-budget dashboard, run a chaos experiment and write a postmortem.",
+  tools:"Sloth / Pyrra, LitmusChaos, k6, PagerDuty"},
+
+ {t:"DevSecOps & security", why:"Security built into every step, not bolted on at the end.", lvl:"Advanced", dur:"4 weeks",
+  topics:[
+   ["Foundations",["Shift-left security","Threat modelling (STRIDE)","OWASP Top 10","CIA triad","Zero trust"]],
+   ["Code & dependency scanning",["SAST (SonarQube, Semgrep, CodeQL)","SCA (Snyk, Dependabot, Renovate)","DAST (OWASP ZAP, Burp)","Secret scanning (gitleaks, trufflehog)"]],
+   ["Secrets management",["HashiCorp Vault","AWS Secrets Manager / Parameter Store","SOPS","External Secrets Operator","Sealed Secrets"]],
+   ["Supply chain security",["SBOM (Syft, CycloneDX, SPDX)","Image signing (Sigstore, cosign)","SLSA levels & provenance","Reachability analysis"]],
+   ["Cloud & IaC security",["IAM least privilege","CSPM","Checkov / tfsec","CIS benchmarks"]],
+   ["Kubernetes security",["Pod Security Admission","Kyverno / OPA Gatekeeper","Falco runtime security","Network policies","kube-bench"]],
+   ["Identity & PKI",["OAuth2 / OIDC","mTLS","cert-manager","Workload identity / SPIFFE"]],
+   ["Compliance",["SOC 2","ISO 27001","PCI-DSS","GDPR","Audit trails"],true]
+  ],
+  project:"Add SAST, SCA, secret scanning, image scan, SBOM + cosign signing to your pipeline; enforce signed images with Kyverno.",
+  tools:"Trivy, Semgrep, Vault, cosign, Kyverno, Falco"},
+
+ {t:"Databases, messaging & caching for operators", why:"DevOps engineers run, scale and back up stateful systems.", lvl:"Intermediate", dur:"3 weeks",
+  topics:[
+   ["Relational DBs",["PostgreSQL / MySQL basics","SQL","Backups & point-in-time recovery","Replication & failover","Connection pooling (PgBouncer)"]],
+   ["NoSQL",["MongoDB","Redis","Cassandra / DynamoDB basics"]],
+   ["Messaging",["Kafka (brokers, topics, partitions, consumer groups)","RabbitMQ","Running Kafka on K8s (Strimzi)"]],
+   ["Operating state on K8s",["StatefulSets","DB operators (CloudNativePG, Percona)","Managed vs self-hosted trade-offs"]]
+  ],
+  project:"Run Postgres with automated backups, a read replica and a tested restore.",
+  tools:"PostgreSQL, Redis, Kafka, Strimzi"},
+
+ {t:"Service mesh & advanced networking", why:"Traffic control, mTLS and visibility between microservices.", lvl:"Advanced", dur:"2 weeks",
+  topics:[
+   ["Service mesh concepts",["Sidecar vs sidecar-less (ambient)","Traffic splitting","Retries/timeouts at mesh level","mTLS everywhere"]],
+   ["Tools",["Istio","Linkerd","Cilium service mesh","Consul Connect"]],
+   ["API gateways",["Kong","AWS API Gateway","Envoy Gateway","Rate limiting & auth at edge"]],
+   ["eBPF networking",["Cilium","Hubble"],true],
+   ["Service discovery",["DNS-based","Consul","Kubernetes services"]]
+  ],
+  project:"Install Istio or Linkerd, enable mTLS and do traffic-split between two versions.",
+  tools:"Istio, Linkerd, Cilium, Kong"},
+
+ {t:"Platform engineering & developer experience", why:"2026's biggest trend: self-service internal platforms for developers.", lvl:"Advanced", dur:"3 weeks",
+  topics:[
+   ["Concepts",["Internal Developer Platform (IDP)","Platform as a product","Golden paths / paved roads","Reducing cognitive load","Team Topologies"]],
+   ["Developer portals",["Backstage (catalog, templates, TechDocs)","Port","Cortex"]],
+   ["Self-service infra",["Crossplane compositions","Terraform modules as products","Environment-on-demand / preview envs"]],
+   ["Measuring DevEx",["DORA","SPACE framework","Developer surveys"]]
+  ],
+  project:"Backstage template that creates a repo, CI pipeline and Argo CD app for a new service in one click.",
+  tools:"Backstage, Crossplane, Argo CD"},
+
+ {t:"FinOps & cost optimisation", why:"Cloud bills are an engineering problem.", lvl:"Advanced", dur:"1–2 weeks",
+  topics:[
+   ["FinOps basics",["FinOps framework (inform, optimise, operate)","Unit economics","Showback & chargeback"]],
+   ["Techniques",["Tagging & cost allocation","Rightsizing","Spot / preemptible instances","Reserved instances & savings plans","Storage lifecycle policies","Scale to zero"]],
+   ["Tools",["AWS Cost Explorer & Budgets","Kubecost / OpenCost","Infracost in PRs"]]
+  ],
+  project:"Add Infracost to Terraform PRs and Kubecost to the cluster; cut a test environment's cost by 30%.",
+  tools:"Kubecost, OpenCost, Infracost"},
+
+ {t:"AI in DevOps: MLOps, LLMOps & AIOps", why:"Running AI workloads and using AI for operations.", lvl:"Advanced", dur:"3 weeks",
+  topics:[
+   ["AI-assisted DevOps",["AI coding assistants for IaC & scripts","LLMs for log analysis & incident summaries","Reviewing AI-generated infra safely"]],
+   ["AIOps",["Anomaly detection","Alert correlation & noise reduction","Automated remediation"]],
+   ["MLOps",["ML lifecycle","MLflow","Kubeflow","Feature stores","Model registry & versioning"]],
+   ["LLM infrastructure",["GPU scheduling on K8s","Model serving (vLLM, KServe, Triton)","Vector databases","LLM gateways, cost & rate limits","Evaluation & monitoring of LLM apps"]]
+  ],
+  project:"Deploy an open-source model with vLLM on K8s with autoscaling and token/latency dashboards.",
+  tools:"MLflow, Kubeflow, vLLM, KServe"},
+
+ {t:"Career, soft skills & portfolio", why:"Tools change; communication and ownership don't.", lvl:"All levels", dur:"Ongoing",
+  topics:[
+   ["Documentation",["READMEs","Runbooks","Architecture Decision Records (ADRs)","Diagrams (C4 model)"]],
+   ["Collaboration",["Working with dev, QA, security teams","Writing design docs","Incident communication"]],
+   ["Portfolio",["GitHub projects with READMEs","Blog / notes (like this repo)","Homelab"]],
+   ["Interview prep",["Linux & networking scenarios","Troubleshooting questions","Design a CI/CD / K8s platform","Behavioural (STAR)"]]
+  ],
+  project:"One end-to-end capstone combining all phases, documented with architecture diagram and ADRs.",
+  tools:"Mermaid, draw.io, Excalidraw"}
+];
+
+const SD = [
+ {t:"Foundations & thinking framework", why:"Learn how to approach any design problem.", lvl:"Beginner", dur:"1–2 weeks",
+  topics:[
+   ["What is system design",["High-level design (HLD) vs low-level design (LLD)","Trade-offs mindset","No perfect design","How to tell you built a good system"]],
+   ["Requirements",["Functional requirements","Non-functional requirements (scale, latency, availability, consistency, durability)","Constraints & assumptions"]],
+   ["Back-of-the-envelope estimation",["Powers of two","Latency numbers every programmer should know","QPS, peak QPS","Storage & bandwidth estimates","DAU/MAU maths"]],
+   ["Performance maths",["Percentiles: p50, p95, p99","Tail latency & 'tail at scale'","Little's Law","Queueing & utilisation basics","Amdahl's law"]],
+   ["Core trade-offs",["Performance vs scalability","Latency vs throughput","Availability vs consistency","Cost vs complexity","Cost-aware design (hidden cloud costs)"]],
+   ["Basic architecture",["Client–server","Single server setup","What happens when you type a URL into a browser","10 components of a production web app","Scale from zero to millions of users"]]
+  ],
+  project:"Estimate storage, QPS and bandwidth for a Twitter-like app with 100M DAU.",
+  tools:"Read: system-design-primer, ByteByteGo 'System Design 101'"},
+
+ {t:"Computer science fundamentals", why:"Why systems behave the way they do at the machine level.", lvl:"Beginner", dur:"2 weeks",
+  topics:[
+   ["Operating system concepts",["Process vs thread","Context switching","Virtual memory, paging vs segmentation","Memory & storage hierarchy (CPU cache, RAM, SSD, HDD)","Cache locality","Copy-on-write","Inter-process communication (pipes, sockets, shared memory)","Garbage collection basics"]],
+   ["Concurrency & I/O",["Concurrency vs parallelism","Blocking vs non-blocking I/O","Event loop (epoll / kqueue; how Node.js & Redis work)","Thread pools","Blocking vs non-blocking queues","Race conditions & deadlock"]],
+   ["How programs run",["Compiled vs interpreted vs JIT","How C++, Java, Python run","Big endian vs little endian","Encodings (UTF-8, Base64)"]],
+   ["Data structures that power systems",["Hash tables","B / B+ trees","Skip lists","Tries","Heaps","LSM trees","Inverted index","R-tree / quadtree","Bloom filter","Ring buffer"]],
+   ["Server types",["Web server","Application server","Database server","Proxy server","Mail server","DNS server"],true]
+  ],
+  project:"Write an echo server three ways (thread-per-connection, thread pool, event loop) and load-test each.",
+  tools:"Read: Operating Systems: Three Easy Pieces (free)"},
+
+ {t:"Networking & communication", why:"Every distributed system talks over the network.", lvl:"Beginner", dur:"1–2 weeks",
+  topics:[
+   ["Basics",["OSI & TCP/IP","TCP vs UDP (and UDP use cases: DNS, video, gaming)","IP, ports, sockets"]],
+   ["Network fundamentals",["IPv4 vs IPv6","NAT","Common ports worth knowing","Unicast, broadcast, multicast, anycast","LAN, WAN, PAN, MAN","URL anatomy; URL vs URI vs URN"]],
+   ["DNS",["Resolution flow","Record types","TTL & caching","Why DNS uses both UDP and TCP","Traffic routing policies: weighted, latency, geolocation, failover"]],
+   ["HTTP",["Methods & status codes","Important HTTP headers","HTTP/1.1 vs HTTP/2 vs HTTP/3 (QUIC)","Head-of-line blocking","HTTPS & TLS","Keep-alive","Cookies"]],
+   ["Real-time communication",["Short polling","Long polling","WebSockets","Server-Sent Events","WebRTC","Polling vs webhooks"]],
+   ["Scaling WebSockets",["Connection gateway servers","Sticky routing / connection registry","Pub/sub fan-out between servers","Heartbeats & reconnects","Millions of concurrent connections"]],
+   ["RPC",["gRPC & Protocol Buffers","Why gRPC uses HTTP/2","Thrift","RPC vs REST"]],
+   ["CDN",["Push vs pull CDN","Edge caching","Cache headers","How CDNs replicate content","CDN for live streaming","Edge compute"]],
+   ["Proxies",["Forward proxy","Reverse proxy","Load balancer vs reverse proxy vs API gateway"]],
+   ["Email delivery",["SMTP & MX records","SPF, DKIM, DMARC","IMAP / POP3"],true],
+   ["Browser & frontend performance",["How browsers render pages","Core Web Vitals & website performance metrics","Frontend performance optimisation (lazy load, bundling, compression)"],true]
+  ],
+  project:"Build a tiny chat with WebSockets and compare it to long polling.",
+  tools:"Wireshark, curl, Chrome DevTools"},
+
+ {t:"API design", why:"APIs are the contracts between your systems.", lvl:"Beginner → Intermediate", dur:"1–2 weeks",
+  topics:[
+   ["API styles",["REST","GraphQL","gRPC","SOAP (legacy)","Webhooks","API vs SDK"]],
+   ["REST design",["Resource naming","HTTP verbs & idempotency","Status codes","Pagination (offset vs cursor/keyset, and why offset is slow)","Filtering & sorting","Versioning"]],
+   ["Robust APIs",["Idempotency keys","Rate limiting","Error format","Timeouts","Backward compatibility","Ways to improve API performance"]],
+   ["Serialization & schema evolution",["JSON vs Protobuf vs Avro vs Thrift vs MessagePack","Backward / forward compatibility","Schema registry","Data migration with Avro"]],
+   ["Authentication & authorisation",["Sessions & cookies","JWT","OAuth 2.0 flows","OpenID Connect","API keys","SSO / SAML","RBAC vs ABAC"]],
+   ["API gateway",["Routing","Auth at edge","Throttling","Request aggregation","BFF (Backend for Frontend)"]],
+   ["API security",["OWASP API Security Top 10","Input validation","HMAC request signing","Secure web API access"]],
+   ["Documentation & testing",["OpenAPI / Swagger","API-first design","9 types of API testing (unit, contract, load, fuzz, security…)"]]
+  ],
+  project:"Design and document (OpenAPI) a REST API for a bookstore with cursor pagination and idempotent payments.",
+  tools:"OpenAPI, Postman"},
+
+ {t:"Scalability & load balancing", why:"Handling 10x, 100x more users.", lvl:"Intermediate", dur:"1–2 weeks",
+  topics:[
+   ["Scaling types",["Vertical scaling","Horizontal scaling","Stateless vs stateful services","Shared-nothing architecture"]],
+   ["Scalability strategies",["Stateless services","Read replicas","Caching","Sharding","Async processing","CDN","Auto-scaling","Database per service"]],
+   ["Load balancers",["L4 vs L7","Hardware vs software","Health checks","Load balancer use cases"]],
+   ["Highly available load balancers",["Avoiding the LB as single point of failure","Active-passive pair (VRRP / keepalived, floating IP)","DNS load balancing","Anycast","Horizontally scalable LB tier"]],
+   ["LB algorithms",["Round robin & weighted","Least connections","Least response time","IP hash","Consistent hashing"]],
+   ["Sessions",["Sticky sessions","Centralised session store"]],
+   ["Auto-scaling",["Reactive vs predictive","Scaling metrics","Cold start"]]
+  ],
+  project:"Draw the evolution of an app from 1 user to 10M users (the classic 'scale from zero to millions').",
+  tools:"Nginx, HAProxy"},
+
+ {t:"Databases & data modelling", why:"Database choice is the most important design decision.", lvl:"Intermediate", dur:"4 weeks",
+  topics:[
+   ["SQL vs NoSQL",["When to choose which","ACID (atomicity, consistency, isolation, durability in depth)","BASE","Choosing the right database (decision tree)"]],
+   ["Database types",["Relational (Postgres, MySQL)","Key-value (Redis, DynamoDB)","Document (MongoDB)","Wide-column (Cassandra, HBase)","Columnar (ClickHouse)","Graph (Neo4j)","Time-series (InfluxDB, Timescale)","Search (Elasticsearch)","Vector DBs (pgvector, Pinecone)","NewSQL (Spanner, CockroachDB)","Serverless DBs"]],
+   ["Data modelling",["Normalisation","Denormalisation","Schema design for access patterns","Single-table design (DynamoDB)","Modelling hierarchies (e.g. categories) in SQL"]],
+   ["Indexing",["B-tree / B+ tree","LSM tree & SSTables","Hash index","Inverted index","Composite & covering indexes","Local vs global secondary indexes (partitioned DBs)","Index trade-offs"]],
+   ["Query processing",["SQL statement execution path (parser, planner, optimiser, executor)","JOIN algorithms: nested loop, hash join, sort-merge","Query plans & EXPLAIN","Avoiding full table scans","N+1 problem"]],
+   ["Transactions & locking",["Isolation levels (read uncommitted → serializable)","Dirty read, non-repeatable read, phantom read, write skew","MVCC","Pessimistic vs optimistic locking","Lock types: shared, exclusive, row, table, gap, intention","Deadlocks: detection & resolution"]],
+   ["Replication",["Leader–follower (master–replica)","Multi-leader (multi-master) & cross-region writes","Leaderless","Sync vs async vs semi-sync","Statement vs row-based replication (binlog)","Replication lag","What happens when master or replica fails","Multi-master conflict resolution (LWW, CRDT, app-level)"]],
+   ["Partitioning / sharding",["Horizontal vs vertical partitioning","Range, hash, directory-based","Consistent hashing","Hot shards & three ways to handle them (split, key salting, dedicated shard)","Rebalancing & resharding","Federation"]],
+   ["Scaling databases",["Read replicas & read/write splitting","Connection pooling","Database proxies & middleware (PgBouncer, ProxySQL, Vitess)","Materialised views","7 strategies to scale a DB"]],
+   ["Storage engine internals",["Write-ahead log (WAL)","Building an LSM tree from scratch","Memtable, SSTable, compaction (Cassandra write path)","Bitcask (log-structured KV store)","Buffer pool & pages","Read / write / space amplification & the RUM conjecture"]],
+   ["Zero-downtime data changes",["Online schema migrations","Dual writes & backfill","Database migration between engines"]]
+  ],
+  project:"Model a ride-sharing DB, choose SQL vs NoSQL per entity, design indexes and shard key.",
+  tools:"Read: Designing Data-Intensive Applications (DDIA) ch. 2–7, Database Internals (Petrov)"},
+
+ {t:"Caching", why:"Cheapest way to make systems fast.", lvl:"Intermediate", dur:"1–2 weeks",
+  topics:[
+   ["Where to cache",["Client / browser","CDN","Load balancer / reverse proxy","Application (in-memory)","Distributed cache","Database cache"]],
+   ["Caching strategies",["Cache-aside (lazy loading)","Read-through","Write-through","Write-behind (write-back)","Refresh-ahead","Populating & warming caches"]],
+   ["Eviction policies",["LRU","LFU (and O(1) LFU)","FIFO","TTL","2Q / ARC"]],
+   ["Problems at scale",["Cache invalidation","Thundering herd / cache stampede","Request coalescing (single-flight)","Cache penetration / cache-miss attack & bloom filters","Cache avalanche","Hot keys & big keys","Cache consistency"]],
+   ["Redis deep dive",["Data structures & use cases","Why Redis is fast (single-threaded event loop)","Persistence: RDB vs AOF","Replication, Sentinel & Cluster","How Redis architecture evolved"]],
+   ["Other tools",["Memcached (vs Redis)","Varnish"]],
+   ["Latency reduction",["Top strategies to reduce latency","Data locality & co-location"]]
+  ],
+  project:"Add Redis cache-aside to an API, measure p99 latency before/after, handle stampede with locking.",
+  tools:"Redis, Memcached"},
+
+ {t:"Storage systems", why:"Where files, blobs and big data live.", lvl:"Intermediate", dur:"1 week",
+  topics:[
+   ["Storage types",["Block storage","File storage (NFS)","Object storage (S3) and its use cases"]],
+   ["Blob storage design",["Chunking","Metadata vs data separation","Multipart & resumable uploads","Pre-signed URLs","Public vs private objects"]],
+   ["Durability",["Replication","Erasure coding","Checksums"]],
+   ["Deduplication & lifecycle",["Content-addressable storage","Tiered storage (hot, warm, cold)","Retention & TTL"]],
+   ["Media upload pipelines",["Photo upload at scale","Thumbnails & resizing","Async processing of uploads"]],
+   ["Distributed file systems",["HDFS","GFS paper","Ceph"],true],
+   ["Data lakes",["Lakehouse (Delta, Iceberg)","Parquet / columnar formats"],true]
+  ],
+  project:"Design a Dropbox-like file sync: chunking, dedup, metadata DB, conflict handling.",
+  tools:"S3, MinIO"},
+
+ {t:"Asynchronous processing & messaging", why:"Decouple services and absorb load spikes.", lvl:"Intermediate", dur:"2 weeks",
+  topics:[
+   ["Message queues",["Point-to-point queues","RabbitMQ","Amazon SQS","Task queues (Celery, Sidekiq)","Priority & delay queues","Evolution: IBM MQ → RabbitMQ → Kafka → Pulsar"]],
+   ["Pub/sub & streaming",["Pub/sub model","Real-time pub/sub (Redis pub/sub)","Apache Kafka (topics, partitions, offsets, consumer groups)","Pulsar","Kinesis"]],
+   ["Kafka internals",["Why Kafka is fast (sequential I/O, zero-copy, page cache, batching)","Can Kafka lose messages? (acks, ISR, min.insync.replicas)","What happens when you increase partitions","Consumer lag & rebalancing","Log compaction"]],
+   ["Delivery guarantees",["At-most-once","At-least-once","Exactly-once","Ordering guarantees","Idempotent consumers"]],
+   ["Reliability",["Back pressure","Dead letter queues","Retries & poison messages"]],
+   ["Event-driven patterns",["Event-driven architecture","Event sourcing","CQRS","Transactional outbox","Change Data Capture (Debezium)","Choreography vs orchestration"]],
+   ["Workflows & durable execution",["Long-running workflows","Temporal / Cadence","AWS Step Functions","DAG of tasks & topological ordering"]]
+  ],
+  project:"Order system where checkout publishes events to Kafka; inventory & email services consume idempotently.",
+  tools:"Kafka, RabbitMQ, Debezium, Temporal"},
+
+ {t:"Distributed systems theory", why:"The 'why' behind every big system's behaviour.", lvl:"Advanced", dur:"3–4 weeks",
+  topics:[
+   ["Theorems & limits",["CAP theorem (and why it's misunderstood)","PACELC","Fallacies of distributed computing","Two generals problem","Byzantine faults (basics)"]],
+   ["Consistency models",["Strong / linearizability","Sequential","Causal","Eventual (and why it's often preferred)","Read-your-writes","Monotonic reads","Eventual consistency patterns"]],
+   ["Consensus",["Why consensus is needed","Paxos & Multi-Paxos","Raft","Leader election","Consistent reads after leader election","ZooKeeper / etcd"]],
+   ["Distributed transactions",["Two-phase commit (2PC)","Three-phase commit","Saga pattern","Compensating transactions"]],
+   ["Time & ordering",["Clock skew & why clock sync is hard","NTP & leap seconds","Lamport clocks","Vector clocks","Hybrid logical clocks","TrueTime (Spanner)"]],
+   ["Replication techniques",["Quorum (N, R, W)","Sloppy quorum & hinted handoff","Read repair & anti-entropy","Merkle trees","Gossip protocol","CRDTs"]],
+   ["Failure detection & coordination",["Heartbeats","Phi accrual failure detector","Remote locks vs distributed locks (Redlock, ZooKeeper)","Fencing tokens","Split brain"]],
+   ["Probabilistic data structures",["Bloom filter","Count-min sketch","HyperLogLog / Flajolet–Martin","Theta sketches","MinHash (similarity)","Morris counter"]],
+   ["Unique ID generation",["UUID / ULID","Twitter Snowflake","DB ticket servers","Distributed ID generators trade-offs"]],
+   ["Classic papers",["Google File System","MapReduce","Bigtable","Dynamo","Spanner","Raft"],true]
+  ],
+  project:"Implement a toy Raft or a consistent-hashing ring with replication in Go/Python.",
+  tools:"Read: DDIA ch. 8–9, MIT 6.824 lectures"},
+
+ {t:"Architecture patterns", why:"How to structure services and teams.", lvl:"Intermediate → Advanced", dur:"2 weeks",
+  topics:[
+   ["Styles",["Monolith","Modular monolith","SOA","Microservices (and when not to)","Serverless (how AWS Lambda works)","Event-driven","Cell-based architecture"]],
+   ["Microservice concerns",["Service boundaries & Domain-Driven Design","Bounded contexts, aggregates, entities","Database per service","Service discovery","Inter-service communication (sync vs async)","Distributed data management","Microservice best practices"]],
+   ["Structural patterns",["Layered / n-tier","Hexagonal (ports & adapters)","Clean architecture","Sidecar","Ambassador","Backend for Frontend","API composition","Kubernetes design patterns"]],
+   ["Cloud-native principles",["The 12-Factor App","Cloud-native & its anti-patterns","Configuration management (dynamic config, feature flags)","Monorepo vs polyrepo"]],
+   ["Migration patterns",["Strangler fig","Anti-corruption layer","Branch by abstraction"]],
+   ["Multi-tenancy",["Silo vs pool vs bridge","Tenant isolation","Noisy neighbours"]],
+   ["Presentation patterns",["MVC","MVP","MVVM","VIPER"],true]
+  ],
+  project:"Split a monolith e-commerce app into services using DDD; document boundaries with a C4 diagram.",
+  tools:"Read: Building Microservices (Sam Newman)"},
+
+ {t:"Reliability, availability & resilience", why:"Systems fail; design so users don't notice.", lvl:"Advanced", dur:"2 weeks",
+  topics:[
+   ["Availability",["Nines & downtime budget","Availability in series vs parallel","SPOF elimination","Redundancy","Designing for high availability"]],
+   ["Failover",["Active-passive","Active-active","Multi-AZ","Multi-region","Leader election for auto-recovery"]],
+   ["Resilience patterns",["Timeouts","Retries with exponential backoff + jitter","Circuit breaker","Bulkhead","Fallbacks","Hedged requests","Load shedding","Graceful degradation","Idempotency"]],
+   ["Rate limiting algorithms",["Token bucket","Leaky bucket","Fixed window counter","Sliding window log","Sliding window counter","Distributed rate limiting"]],
+   ["Disaster recovery",["RPO / RTO","Backup & restore","Pilot light, warm standby, multi-site","Data redundancy & recovery"]],
+   ["Safe change",["Deployment strategies (blue-green, canary, rolling)","Feature flags","Fast rollback"]],
+   ["Observability in design",["Logging, metrics, tracing","Push vs pull metrics collection","Choosing a DB for metrics (TSDB)","ELK stack","Health checks","SLOs"]]
+  ],
+  project:"Design a distributed rate limiter used by 50 services with Redis.",
+  tools:"Resilience4j, Envoy, Redis"},
+
+ {t:"Security in system design", why:"Every design review asks 'how is this secured?'", lvl:"Intermediate", dur:"1–2 weeks",
+  topics:[
+   ["Cryptography basics",["Symmetric vs asymmetric encryption","Encoding vs encryption vs hashing vs tokenization","Digital signatures","HTTPS / TLS handshake","Key management (KMS)"]],
+   ["Data protection",["Encryption in transit & at rest","Storing passwords safely (bcrypt, Argon2, salting)","Managing sensitive data / PII (masking, tokenization)","Data residency"]],
+   ["Authentication",["Cookies vs sessions vs JWT vs PASETO","OAuth 2.0 flows & SSO","2FA / TOTP (how Google Authenticator works)","Passkeys / WebAuthn","Password managers"]],
+   ["Authorisation",["AuthN vs AuthZ","RBAC / ABAC / ReBAC","Designing a permission system","Least privilege","Zero trust","Audit logging"]],
+   ["Web security",["OWASP Top 10","SQL injection","XSS","CSRF","CORS","SSRF"]],
+   ["Network & edge protection",["Firewalls & their use cases","VPNs","DDoS mitigation","WAF","Bot protection"]],
+   ["Secrets",["Vaults","Rotation"]]
+  ],
+  project:"Threat-model your URL shortener and list mitigations.",
+  tools:"OWASP cheat sheets"},
+
+ {t:"Data-intensive & big data systems", why:"Analytics, pipelines and real-time processing.", lvl:"Advanced", dur:"2–3 weeks",
+  topics:[
+   ["OLTP vs OLAP",["Row vs columnar storage","Data warehouses (Snowflake, BigQuery, Redshift)","Star / snowflake schema"]],
+   ["Data pipelines",["Pipeline stages: collect, ingest, store, process, serve","Event ingestion at scale","ETL vs ELT","Airflow / orchestration","Cloud big-data pipelines (AWS, Azure, GCP)"]],
+   ["Batch processing",["MapReduce","Apache Spark"]],
+   ["Stream processing",["Apache Flink","Kafka Streams","Windowing","Watermarks & late data"]],
+   ["Counting & aggregation at scale",["Impressions / views counting","Hashtag & trend counting","Top-K / heavy hitters","Approximate algorithms"]],
+   ["Architectures",["Lambda architecture","Kappa architecture","Data mesh"],true]
+  ],
+  project:"Design an ad-click aggregation pipeline (Kafka → Flink → OLAP store) with per-minute counts.",
+  tools:"Spark, Flink, Airflow"},
+
+ {t:"Specialised building blocks", why:"Recurring components inside big designs.", lvl:"Advanced", dur:"2–3 weeks",
+  topics:[
+   ["Search",["How search engines work","Full-text search & inverted index","Ranking (TF-IDF, BM25)","Typeahead / autocomplete (trie)","Elasticsearch internals & use cases"]],
+   ["Geospatial",["Geohash","Quadtree","Google S2 / Uber H3","Proximity search","Location updates at scale"]],
+   ["Real-time features",["Presence / online-offline indicator","Fan-out on write vs read","Notification systems (push, SMS, email)","Feed generation & ranking","Live text commentary / live updates"]],
+   ["Ranking & quality",["Bayesian averages for ratings","Recommendation basics","Fraud detection basics","Real-time content / abuse masking"]],
+   ["Crawling & dedup",["URL frontier & politeness","Duplicate URL / content detection at scale (bloom filters, SimHash)"]],
+   ["Collaboration",["Operational Transform (OT)","CRDTs"],true],
+   ["Scheduling",["Distributed cron / task scheduler","Delayed queues"]],
+   ["Payments & fintech",["Payment system flow & ecosystem","Idempotency / avoiding double payment","Double-entry ledger","Reconciliation","Hotspot accounts","Card networks (Visa), ACH, SWIFT, UPI","QR / scan-to-pay","Foreign exchange payments"]],
+   ["Video & media",["Transcoding pipelines","Adaptive bitrate streaming (HLS/DASH)","Live streaming (RTMP ingest → transcode → CDN)","Chunked upload"]],
+   ["Product platforms",["Experimentation / A/B testing platform","Internationalization (i18n)","Flash-sale inventory handling"],true]
+  ],
+  project:"Design 'find nearby restaurants' with geohash and a cache layer.",
+  tools:"Elasticsearch, PostGIS, H3"},
+
+ {t:"Low-level design (LLD) & OOP", why:"Interviews and day-to-day code structure.", lvl:"Intermediate", dur:"3 weeks",
+  topics:[
+   ["OOP",["Encapsulation","Abstraction","Inheritance","Polymorphism","Composition over inheritance"]],
+   ["Design principles",["SOLID","DRY, KISS, YAGNI","Separation of concerns","Good coding principles"]],
+   ["Design patterns: creational",["Singleton","Factory","Abstract factory","Builder","Prototype"]],
+   ["Design patterns: structural",["Adapter","Decorator","Facade","Proxy","Composite"]],
+   ["Design patterns: behavioural",["Strategy","Observer","Command","State","Chain of responsibility","Template method"]],
+   ["Modelling",["UML class & sequence diagrams","Entity relationships"]],
+   ["Concurrency in code",["Locks, mutex, semaphore","Producer–consumer","Thread-safe data structures","Multithreading design patterns"]],
+   ["Classic LLD problems",["Parking lot","Elevator","LRU cache","Rate limiter class","Splitwise","Chess / Tic-tac-toe","Library management","Vending machine"]]
+  ],
+  project:"Code a parking-lot system and an LRU cache with tests.",
+  tools:"Read: Head First Design Patterns, refactoring.guru"},
+
+ {t:"AI / ML system design", why:"Most new products in 2026 include an AI component.", lvl:"Advanced", dur:"2–3 weeks",
+  topics:[
+   ["ML system basics",["Training vs inference","Online vs batch inference","Feature store","Model registry","A/B testing models"]],
+   ["Recommendation systems",["Candidate generation & ranking","Collaborative filtering","Embeddings"]],
+   ["LLM fundamentals",["How LLMs work (tokens, attention, Q/K/V)","How LLM inference works (prefill, decode, KV cache)","Structure of an LLM chat"]],
+   ["Vector search",["Embeddings & embedding model choice","ANN indexes: HNSW, IVF","Product quantization","Curse of dimensionality","Hybrid search (BM25 + vectors)"]],
+   ["RAG",["Classic RAG","GraphRAG","Agentic RAG","Chunking strategies","RAG over millions of docs, reducing hallucinations"]],
+   ["Agents",["What an AI agent is","Tool use","Designing a deep-research agent at scale","Workflows vs agents"]],
+   ["LLM serving at scale",["GPU capacity planning","Batching","Token-based rate limiting","Prompt caching","Model routing & fallbacks","Guardrails","Cost & latency trade-offs"]],
+   ["Evaluation",["Offline eval sets","LLM-as-judge (G-Eval)","Monitoring LLM apps in production"]]
+  ],
+  project:"Design a RAG-based support chatbot over company docs for 1M users.",
+  tools:"pgvector, vLLM"},
+
+ {t:"Classic HLD case studies (practice)", why:"Apply everything. Do 2–3 per week.", lvl:"Practice", dur:"8–10 weeks",
+  topics:[
+   ["Warm-up",["URL shortener (TinyURL)","Pastebin / GitHub Gists","Rate limiter","Unique ID generator","Key-value store","Consistent hashing","Word dictionary without a DB"]],
+   ["Social & content",["News feed (Twitter / Facebook)","Instagram & photo upload at scale","Private photos & Gravatar","Reddit / comments system","Stack Overflow","Twitter trends / hashtag counter","Tinder feed","Search autocomplete","Web crawler","Notification system"]],
+   ["Messaging & real-time",["Chat app (WhatsApp)","Slack real-time messaging","Online/offline indicator","Video conferencing (Zoom)","Live text commentary (Cricbuzz)","Real-time gaming leaderboard","Google Docs (collaborative editor)","Deployment log streamer"]],
+   ["Media & storage",["YouTube / Netflix","Live streaming","Spotify","Dropbox / Google Drive","S3-like object storage","CDN"]],
+   ["Location-based",["Uber / Ola ride-hailing","Yelp / proximity service","Nearby friends","Google Maps","Food delivery (Swiggy / DoorDash)"]],
+   ["Commerce & money",["E-commerce product listing","Multi-tiered orders (Amazon)","Flash sale","Ticket booking (BookMyShow)","Hotel reservation","Payment system","Digital wallet","Stock exchange","Fraud detection"]],
+   ["Infrastructure",["Distributed message queue (Kafka)","Distributed cache","Horizontally scalable load balancer","Metrics & monitoring system","Distributed task scheduler","Event ingestion at scale","Ad click aggregation","Impressions counting","Distributed email service (Gmail)","Search engine","Real-time abuse masker","Recommendation engine"]],
+   ["AI systems",["RAG over 10M docs","Deep-research agent","LLM-powered search"]],
+   ["Learn from real architectures",["How Discord stores trillions of messages","Figma's 100x Postgres scaling","Netflix architecture & caching","Uber API layer evolution","Airbnb architecture evolution","Journey of a Slack message","Twitter 'For You' timeline","How YouTube handles uploads"],true]
+  ],
+  project:"Write each design as a note in this repo: requirements, estimates, API, data model, diagram, deep dives, trade-offs.",
+  tools:"Excalidraw, draw.io, Mermaid"},
+
+ {t:"Interview framework & review", why:"Structure beats knowledge in a 45-minute interview.", lvl:"Practice", dur:"Ongoing",
+  topics:[
+   ["The framework",["1. Clarify requirements (5 min)","2. Estimate scale","3. Define APIs","4. Data model","5. High-level diagram","6. Deep dive 1–2 components","7. Bottlenecks, failures, trade-offs"]],
+   ["Communication",["Think aloud","State assumptions","Justify every choice with a trade-off","Turn the interview into a discussion","Drive the conversation"]],
+   ["Practice",["Mock interviews","Timed whiteboard sessions","Read engineering blogs (Netflix, Uber, Discord, Stripe)","Common system design problems & solutions cheat sheet"]]
+  ],
+  project:"Record yourself solving one case study in 45 minutes; review gaps.",
+  tools:"Pramp, interviewing.io, peers"}
+];
+
+/* ---------- STATE ---------- */
+const store = {
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+let done = store.get("rm-done",{});
+let current = "devops";
+const tracks = {
+  devops:{data:DEVOPS,color:"var(--accent)",soft:"var(--accent-soft)"},
+  sd:{data:SD,color:"var(--sd)",soft:"var(--sd-soft)"}
+};
+
+const $ = s=>document.querySelector(s);
+const el = (tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+
+function render(){
+  const tl = $("#timeline"); tl.innerHTML="";
+  const tr = tracks[current];
+  tl.style.setProperty("--track",tr.color);
+  tl.style.setProperty("--track-soft",tr.soft);
+  tr.data.forEach((p,pi)=>{
+    const ph = el("div","phase"); ph.dataset.idx=pi;
+    ph.appendChild(el("div","num",String(pi+1)));
+    const card = el("div","card");
+    const h = el("div","card-h");
+    const chev = el("span","chev","▶");
+    const h2 = el("h2",null,p.t);
+    h2.appendChild(el("span","why",p.why));
+    const meta = el("div","meta");
+    meta.appendChild(el("span","lvl",p.lvl));
+    meta.appendChild(el("span","dur",p.dur));
+    h.append(chev,h2,meta);
+    h.addEventListener("click",()=>ph.classList.toggle("open"));
+    const b = el("div","card-b");
+    p.topics.forEach((tp,ti)=>{
+      const key = `${current}:${pi}:${ti}`;
+      const row = el("div","topic"); row.dataset.key=key;
+      const lab = el("label");
+      const cb = document.createElement("input"); cb.type="checkbox"; cb.checked=!!done[key];
+      if(cb.checked) row.classList.add("done");
+      cb.addEventListener("change",()=>{
+        if(cb.checked) done[key]=1; else delete done[key];
+        row.classList.toggle("done",cb.checked);
+        store.set("rm-done",done); updateProgress();
+      });
+      const nm = el("span","tname",tp[0]);
+      lab.append(cb,nm);
+      if(tp[2]) lab.appendChild(el("span","opt","optional"));
+      row.appendChild(lab);
+      const ul = el("ul","subs");
+      tp[1].forEach(s=>{const li=el("li",null,s);li.dataset.txt=s;ul.appendChild(li)});
+      row.appendChild(ul);
+      b.appendChild(row);
+    });
+    const ex = el("div","extra");
+    const b1 = el("div","box"); b1.appendChild(el("b",null,"Hands-on project")); b1.appendChild(document.createTextNode(p.project));
+    const b2 = el("div","box"); b2.appendChild(el("b",null,"Tools / reading")); b2.appendChild(document.createTextNode(p.tools));
+    ex.append(b1,b2); b.appendChild(ex);
+    card.append(h,b); ph.appendChild(card); tl.appendChild(ph);
+  });
+  if(current==="devops" || current==="sd") tl.firstChild && tl.firstChild.classList.add("open");
+  applySearch(); updateProgress();
+}
+
+function updateProgress(){
+  const data = tracks[current].data;
+  let total=0,cnt=0;
+  data.forEach((p,pi)=>{
+    let pt=0,pc=0;
+    p.topics.forEach((t,ti)=>{pt++; if(done[`${current}:${pi}:${ti}`])pc++;});
+    total+=pt;cnt+=pc;
+    const ph=document.querySelector(`.phase[data-idx="${pi}"]`);
+    if(ph) ph.classList.toggle("complete",pt===pc);
+  });
+  const pct = total?Math.round(cnt*100/total):0;
+  $("#progText").textContent=`${cnt} / ${total} topics`;
+  $("#progPct").textContent=pct+"%";
+  $("#progBar").style.width=pct+"%";
+}
+
+function escapeRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
+function applySearch(){
+  const q = $("#search").value.trim().toLowerCase();
+  let any=false;
+  document.querySelectorAll(".phase").forEach(ph=>{
+    let phHit=false;
+    const title = ph.querySelector("h2").textContent.toLowerCase();
+    ph.querySelectorAll(".topic").forEach(row=>{
+      const name=row.querySelector(".tname").textContent.toLowerCase();
+      let hit = !q || name.includes(q) || title.includes(q);
+      row.querySelectorAll(".subs li").forEach(li=>{
+        const t=li.dataset.txt;
+        if(q && t.toLowerCase().includes(q)){
+          hit=true;
+          li.innerHTML="";
+          const re=new RegExp("("+escapeRe(q)+")","ig");
+          t.split(re).forEach(part=>{
+            if(part.toLowerCase()===q){const m=el("mark",null,part);li.appendChild(m)}
+            else li.appendChild(document.createTextNode(part));
+          });
+        } else li.textContent=t;
+      });
+      row.classList.toggle("hidden",!hit);
+      if(hit) phHit=true;
+    });
+    ph.classList.toggle("hidden",!phHit);
+    if(q && phHit) ph.classList.add("open");
+    if(phHit) any=true;
+  });
+  $("#empty").classList.toggle("hidden",any);
+}
+
+/* ---------- PLAN / RESOURCES VIEW ---------- */
+function renderPlan(){
+  const v=$("#planView"); if(v.dataset.done) return; v.dataset.done=1;
+  const add=(tag,txt)=>{const e=el(tag,null,txt);v.appendChild(e);return e};
+  add("h3","Suggested combined order (~12–14 months part-time)");
+  add("p","DevOps and System Design overlap heavily (networking, databases, caching, reliability, observability). Learn them in parallel: DevOps for hands-on skills, System Design for the 'why'.");
+  const flow=[
+    "Months 1–2: DevOps 1–5 (culture, scripting, Linux, networking, Git) + SD 1–3 (foundations, CS fundamentals, networking)",
+    "Months 3–4: DevOps 6–8 (web servers, Docker, CI/CD) + SD 4–5 (APIs, scalability)",
+    "Months 5–6: DevOps 9–10 (cloud, IaC) + SD 6–8 (databases, caching, storage)",
+    "Months 7–8: DevOps 11–12 (Kubernetes, GitOps) + SD 9 & 11 (messaging, architecture patterns)",
+    "Months 9–10: DevOps 13–16 (observability, SRE, DevSecOps, data ops) + SD 10, 12–13 (distributed theory, reliability, security)",
+    "Months 11–12: DevOps 17–20 (mesh, platform eng, FinOps, AI) + SD 14–17 (big data, building blocks, LLD, AI design)",
+    "Ongoing: SD 18–19 case studies (2–3 per week) + DevOps 21 capstone & portfolio"
+  ];
+  const ol=el("ol"); flow.forEach(f=>ol.appendChild(el("li",null,f))); v.appendChild(ol);
+
+  add("h3","Overlap map: learn once, use in both");
+  const ov=el("div","flow");
+  ["Networking & DNS","Load balancing","Databases & replication","Caching (Redis)","Message queues (Kafka)","Observability","Reliability & SLOs","Security & auth","Kubernetes as a design primitive"].forEach(x=>ov.appendChild(el("span",null,x)));
+  v.appendChild(ov);
+
+  const links = [
+    ["DevOps roadmaps & courses",[
+      ["roadmap.sh — DevOps","https://roadmap.sh/devops"],
+      ["roadmap.sh — DevOps beginner","https://roadmap.sh/devops-beginner"],
+      ["90DaysOfDevOps (GitHub)","https://github.com/MichaelCade/90DaysOfDevOps"],
+      ["Kubernetes the Hard Way","https://github.com/kelseyhightower/kubernetes-the-hard-way"],
+      ["Google SRE books (free)","https://sre.google/books/"],
+      ["CNCF Landscape (tool map)","https://landscape.cncf.io/"],
+      ["Linux Journey","https://linuxjourney.com/"],
+      ["OverTheWire Bandit (Linux practice)","https://overthewire.org/wargames/bandit/"]
+    ]],
+    ["System design resources",[
+      ["roadmap.sh — System Design","https://roadmap.sh/system-design"],
+      ["system-design-primer (GitHub)","https://github.com/donnemartin/system-design-primer"],
+      ["ByteByteGo / System Design 101","https://github.com/ByteByteGoHq/system-design-101"],
+      ["Designing Data-Intensive Applications (book)","https://dataintensive.net/"],
+      ["MIT 6.824 Distributed Systems","https://pdos.csail.mit.edu/6.824/"],
+      ["High Scalability blog","https://highscalability.com/"],
+      ["refactoring.guru (design patterns)","https://refactoring.guru/design-patterns"],
+      ["Awesome scalability (engineering blog index)","https://github.com/binhnguyennus/awesome-scalability"]
+    ]],
+    ["Books worth reading",[
+      ["The Phoenix Project / The DevOps Handbook — Gene Kim",null],
+      ["Site Reliability Engineering — Google",null],
+      ["Kubernetes Up & Running — Burns et al.",null],
+      ["Terraform: Up & Running — Yevgeniy Brikman",null],
+      ["System Design Interview Vol 1 & 2 — Alex Xu",null],
+      ["Designing Data-Intensive Applications — Martin Kleppmann",null],
+      ["Building Microservices — Sam Newman",null],
+      ["Team Topologies — Skelton & Pais",null]
+    ]],
+    ["Sources used to compile this roadmap",[
+      ["ByteByteGo — System Design 101 (all topics, cross-checked)","https://github.com/ByteByteGoHq/system-design-101"],
+      ["ByteByteGo — System Design Interview course chapters (cross-checked)","https://bytebytego.com/courses/system-design-interview"],
+      ["Arpit Bhayani — System Design Masterclass curriculum (cross-checked)","https://arpitbhayani.me/course"],
+      ["Arpit Bhayani — System Design for Beginners (cross-checked)","https://arpitbhayani.me/system-design-for-beginners"],
+      ["Arpit Bhayani — blogs (112 essays, cross-checked)","https://arpitbhayani.me/blogs"],
+      ["roadmap.sh DevOps & System Design","https://roadmap.sh/system-design"],
+      ["Scaler — System Design Roadmap 2026","https://www.scaler.com/blog/system-design-roadmap-2026-complete-guide-from-beginner-to-advanced/"],
+      ["GUVI — System Design Roadmap","https://www.guvi.in/blog/system-design-roadmap/"],
+      ["Design Gurus — Complete System Design Roadmap","https://designgurus.substack.com/p/the-complete-system-design-roadmap"],
+      ["TechTarget — Top 10 DevOps trends 2026","https://www.techtarget.com/it-infrastructure/feature/Top-10-DevOps-trends-to-watch-in-2026"],
+      ["AWS Builder Center — DevOps in 2026","https://builder.aws.com/content/3JD8BzlTXhkMvDcAkcwwn1R5pFq/devops-in-2026-the-trends-every-engineer-should-actually-care-about"],
+      ["Scaler — DevOps Roadmap 2026","https://www.scaler.com/topics/devops-roadmap"]
+    ]]
+  ];
+  add("h3","System Design coverage check (Dec 2026)");
+  add("p","The System Design track was compared topic by topic with ByteByteGo (System Design 101 and all 30 book/course chapters) and Arpit Bhayani (Masterclass, Beginners course, 112 blog essays). Items below were missing in the first version and are now included.");
+  const cov=[
+    "New phase: Computer science fundamentals (process vs thread, paging, memory hierarchy, event loop, blocking queues, endianness, data structures behind systems)",
+    "Performance maths: percentiles, tail latency, Little's Law",
+    "Networking: NAT, IPv6, anycast/multicast, DNS routing policies, why DNS uses UDP+TCP, scaling WebSockets, why gRPC uses HTTP/2, CDN for live streaming, email (SPF/DKIM/DMARC), browser rendering",
+    "APIs: serialization & schema evolution (Protobuf, Avro, schema registry), API security & API testing types, offset vs cursor pagination performance",
+    "Load balancers that are not a single point of failure (VRRP, floating IP, anycast)",
+    "Databases: query execution path, JOIN algorithms, local vs global secondary indexes, lock types, deadlocks, semi-sync & statement vs row-based replication, failover, multi-master conflict resolution, hot shards, DB proxies (PgBouncer, ProxySQL, Vitess), LSM from scratch, Bitcask, RUM conjecture, zero-downtime migrations",
+    "Caching: Redis internals (event loop, RDB/AOF, cluster), request coalescing, cache avalanche, big keys, 2Q/ARC, O(1) LFU",
+    "Messaging: Kafka internals (why fast, can it lose messages, partition changes), workflows & durable execution (Temporal)",
+    "Distributed theory: Multi-Paxos, two generals, Byzantine faults, phi accrual failure detector, remote vs distributed locks, theta sketches, MinHash, Morris counter",
+    "Architecture: 12-Factor App, cloud-native anti-patterns, config management & feature flags, monorepo vs polyrepo, Kubernetes design patterns, MVC/MVVM",
+    "Security: symmetric vs asymmetric, digital signatures, encoding vs encryption vs tokenization, passkeys, 2FA/TOTP, permission system design, PII handling",
+    "Building blocks: event ingestion, impressions & hashtag counting, Bayesian ranking, abuse masking, fraud detection, URL dedup, payments (UPI, Visa, ACH, SWIFT, hotspot accounts), live streaming, A/B platform, i18n",
+    "AI: LLM inference, vector search internals (HNSW, IVF, product quantization), GraphRAG / agentic RAG, deep-research agents, LLM evaluation",
+    "Case studies added: Online/offline indicator, Slack, Cricbuzz commentary, deployment log streamer, hashtag counter, Twitter trends, Tinder feed, private photos & Gravatar, word dictionary without DB, multi-tiered Amazon orders, impressions counting, event ingestion, scalable load balancer, nearby friends, Gmail, Stack Overflow, GitHub Gists, fraud detection, recommendation engine, abuse masker, real-world architectures (Discord, Figma, Netflix, Uber, Airbnb)"
+  ];
+  const cl=el("ul"); cov.forEach(c=>cl.appendChild(el("li",null,c))); v.appendChild(cl);
+  add("p","Not checked: Arpit Bhayani's YouTube playlists (YouTube pages didn't load for automated fetch). Trivia-style ByteByteGo posts (e.g. history of languages, AirTags) were left out on purpose.");
+
+  links.forEach(([h,items])=>{
+    add("h3",h);
+    const ul=el("ul");
+    items.forEach(([t,u])=>{
+      const li=el("li");
+      if(u){const a=el("a",null,t);a.href=u;a.target="_blank";a.rel="noopener";li.appendChild(a)}
+      else li.textContent=t;
+      ul.appendChild(li);
+    });
+    v.appendChild(ul);
+  });
+}
+
+/* ---------- EVENTS ---------- */
+document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b===btn));
+  const t=btn.dataset.tab;
+  store.set("rm-tab",t);
+  if(t==="plan"){$("#trackView").classList.add("hidden");$("#planView").classList.remove("hidden");renderPlan();return}
+  $("#planView").classList.add("hidden");$("#trackView").classList.remove("hidden");
+  current=t; render();
+}));
+$("#search").addEventListener("input",applySearch);
+$("#expandAll").addEventListener("click",()=>document.querySelectorAll(".phase").forEach(p=>p.classList.add("open")));
+$("#collapseAll").addEventListener("click",()=>document.querySelectorAll(".phase").forEach(p=>p.classList.remove("open")));
+$("#resetBtn").addEventListener("click",()=>{
+  if(!confirm("Clear progress for this track?"))return;
+  Object.keys(done).forEach(k=>{if(k.startsWith(current+":"))delete done[k]});
+  store.set("rm-done",done); render();
+});
+$("#themeBtn").addEventListener("click",()=>{
+  const r=document.documentElement;
+  const dark = r.dataset.theme ? r.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  r.dataset.theme = dark?"light":"dark"; store.set("rm-theme",r.dataset.theme);
+});
+const savedTheme=store.get("rm-theme",null); if(savedTheme) document.documentElement.dataset.theme=savedTheme;
+
+render();
+const savedTab=store.get("rm-tab","devops");
+if(savedTab!=="devops"){const b=document.querySelector(`.tab[data-tab="${savedTab}"]`); b&&b.click();}
+</script>
+</body>
+</html>
